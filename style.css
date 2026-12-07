@@ -1,0 +1,147 @@
+@charset "UTF-8";
+/* =====================================================
+   style.css : design de l'application "Annuites"
+   1. Couleurs        4. En-tete et cadres
+   2. Reglages        5. Formulaire et boutons
+   3. Utilitaires     6. Resultats, tableau, impression
+   ===================================================== */
+
+/* ---------- 1. COULEURS (modifiez ici le look) ---------- */
+:root {
+  --bg:      #eef2f5;  /* fond de la page */
+  --surface: #ffffff;  /* fond des cadres */
+  --ink:     #12263a;  /* texte principal */
+  --mute:    #5b6b7a;  /* texte secondaire */
+  --line:    #d6dee5;  /* bordures */
+  --acc:     #0e7c86;  /* couleur principale */
+  --acc-ink: #ffffff;  /* texte sur la couleur principale */
+  --hl:      #dcefef;  /* lignes surlignees */
+  --bar:     #12263a;  /* bandeau du haut */
+  --shadow:  0 1px 2px rgba(18,38,58,.06), 0 4px 14px rgba(18,38,58,.05);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1a24; --surface:#16242f; --ink:#e6eef4; --mute:#92a3b2; --line:#2a3b49;
+    --acc:#3fb8c2; --acc-ink:#08202a; --hl:#1b3a40; --bar:#0a121a;
+    --shadow:none; color-scheme: dark;
+  }
+}
+
+/* ---------- 2. REGLAGES GENERAUX ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+h1, h2, h3 { margin: 0; }
+small { font-weight: 400; color: var(--mute); }
+
+/* ---------- 3. UTILITAIRES ---------- */
+.hide { display: none !important; }
+.err  { color: #b3261e; margin-top: 10px; font-weight: 600; }
+.sub  { color: var(--mute); margin: 6px 0 4px; }
+
+/* ---------- 4. EN-TETE ET CADRES ---------- */
+.topbar { background: var(--bar); color: #fff; border-bottom: 3px solid var(--acc); }
+.topbar-inner {
+  max-width: 1040px; margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 18px;
+  display: flex; align-items: center; gap: 16px;
+}
+.topbar h1 { font-size: 1.35rem; }
+.topbar p  { margin: 2px 0 0; font-size: .9rem; opacity: .75; }
+.brand {
+  padding: 4px 10px; border: 1px solid rgba(255,255,255,.4);
+  border-radius: 4px; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase;
+}
+
+main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 24px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.panel h2 { font-size: 1.1rem; margin-bottom: 4px; }
+
+.empty { text-align: center; color: var(--mute); border-style: dashed; padding: 28px 18px; }
+.empty p { margin: 4px 0; }
+
+/* ---------- 5. FORMULAIRE ET BOUTONS ---------- */
+#loan h3 {
+  margin: 20px 0 8px; padding-bottom: 4px;
+  font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--acc); border-bottom: 1px solid var(--line);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+label { display: block; font-size: .85rem; color: var(--mute); }
+label.chk { display: flex; gap: 8px; align-items: center; margin-top: 22px; color: var(--ink); }
+label.chk input { width: auto; margin: 0; }
+
+input, select {
+  width: 100%; margin-top: 4px; padding: 9px 10px;
+  font: inherit; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+}
+input::placeholder { color: var(--mute); opacity: .6; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.pair { display: flex; gap: 6px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+button {
+  padding: 10px 18px; font: 600 .95rem "IBM Plex Sans", sans-serif;
+  background: var(--acc); color: var(--acc-ink);
+  border: 1px solid var(--acc); border-radius: 5px; cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+button.alt { background: transparent; color: var(--acc); }
+
+/* ---------- 6. RESULTATS ---------- */
+/* Cartes de chiffres cles : la premiere est mise en valeur */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 4px solid var(--acc); border-radius: 8px;
+  box-shadow: var(--shadow); padding: 12px 14px;
+}
+.kpi b    { display: block; font: 600 1.15rem "IBM Plex Mono", monospace; }
+.kpi span { font-size: .82rem; color: var(--mute); }
+
+.rel { font: .88rem/1.7 "IBM Plex Mono", monospace; white-space: pre; overflow-x: auto; margin-top: 6px; }
+
+.bar   { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tools { display: flex; gap: 8px; }
+.tools button { padding: 7px 12px; font-size: .85rem; }
+
+.scroll { overflow: auto; max-height: 520px; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font: .88rem "IBM Plex Mono", monospace; }
+th, td { padding: 7px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--bar); color: #fff; font-family: "IBM Plex Sans", sans-serif; }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--line) 25%, transparent); }
+tr.sel td { background: var(--hl); font-weight: 600; }
+tfoot td { font-weight: 600; border-top: 2px solid var(--ink); }
+
+/* Outil de resolution (repliable) */
+#solver summary { cursor: pointer; font-weight: 600; }
+#solver[open] summary { margin-bottom: 4px; }
+
+.foot { max-width: 1040px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom, 0px)); font-size: .8rem; color: var(--mute); }
+
+/* ---------- IMPRESSION : on garde seulement les resultats ---------- */
+@media print {
+  body { background: #fff; color: #000; }
+  .topbar, #loan, #empty, #solver, .tools, .foot { display: none !important; }
+  .panel, .kpi { box-shadow: none; }
+  .scroll { max-height: none; overflow: visible; }
+  th { background: #eee; color: #000; }
+}

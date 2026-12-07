@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Annuités et emprunts indivis</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">Finance</span>
+    <div>
+      <h1>Annuités et emprunts indivis</h1>
+      <p>Annuité, capital, taux, tableau d’amortissement et dette restante.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ FORMULAIRE ============ -->
+<section class="panel" id="loan">
+  <h2>Paramètres de l’emprunt</h2>
+
+  <h3>1. Type d’annuités</h3>
+  <div class="grid">
+    <label>Type d’annuités
+      <select id="mode">
+        <option value="anc">Constantes</option>
+        <option value="geo">En progression géométrique</option>
+        <option value="ari">En progression arithmétique</option>
+      </select>
+    </label>
+    <label id="parw"><span id="parl">Paramètre</span>
+      <input id="par" type="number" step="any" placeholder="ex. 5">
+    </label>
+  </div>
+
+  <h3>2. Conditions du prêt</h3>
+  <div class="grid">
+    <label>Capital emprunté C₀ (dinars)
+      <input id="cap" type="number" step="any" min="0" placeholder="ex. 70 000">
+    </label>
+    <label>Taux annuel en % <small>(ou par tranches : 8x4; 9x4; 10x4)</small>
+      <input id="rate" placeholder="ex. 3">
+    </label>
+    <label>Nombre d’annuités n
+      <input id="n" type="number" min="1" max="600" placeholder="ex. 24">
+    </label>
+    <label>Années entre deux versements
+      <input id="per" type="number" min="1" step="any" placeholder="1 par défaut">
+    </label>
+  </div>
+
+  <h3>3. Donnée connue <small>(facultatif, remplace le capital)</small></h3>
+  <div class="grid">
+    <label>Donnée connue
+      <select id="kq">
+        <option value="">Aucune, le capital est connu</option>
+        <option value="a">Annuité aₖ</option>
+        <option value="m">Amortissement mₖ</option>
+        <option value="I">Intérêt Iₖ</option>
+        <option value="R">Capital dû Rₖ (avant versement k)</option>
+      </select>
+    </label>
+    <label class="kn hide">Rang k
+      <input id="kk" type="number" min="1" placeholder="ex. 19">
+    </label>
+    <label class="kn hide">Valeur de la donnée
+      <input id="kv" type="number" step="any" placeholder="ex. 4 720,152">
+    </label>
+    <label class="chk kn hide"><input id="sr" type="checkbox">Chercher le taux (capital et donnée connus)</label>
+  </div>
+
+  <h3>4. Affichage</h3>
+  <div class="grid">
+    <label>Dette restante après le versement n°
+      <input id="aft" type="number" min="0" placeholder="ex. 8">
+    </label>
+    <label>Lignes à surligner
+      <input id="rows" placeholder="ex. 1, 12, 24">
+    </label>
+    <label class="chk"><input id="only" type="checkbox">Afficher seulement ces lignes</label>
+  </div>
+
+  <div class="actions">
+    <button id="go" type="button">Calculer</button>
+    <button id="reset" type="button" class="alt">Réinitialiser</button>
+  </div>
+  <div id="err" class="err" role="alert"></div>
+</section>
+
+<!-- ============ ÉTAT VIDE ============ -->
+<section class="panel empty" id="empty">
+  <p><strong>Aucun résultat pour l’instant.</strong></p>
+  <p>Renseignez les paramètres ci-dessus puis cliquez sur « Calculer ».</p>
+</section>
+
+<!-- ============ RÉSULTATS ============ -->
+<div id="results" class="hide">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panel">
+    <h2>Relations</h2>
+    <div class="rel" id="rel"></div>
+  </section>
+
+  <section class="panel">
+    <div class="bar">
+      <h2>Tableau d’amortissement</h2>
+      <div class="tools">
+        <button id="csv" type="button" class="alt">Exporter en CSV</button>
+        <button id="print" type="button" class="alt">Imprimer</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>p</th><th>Rₚ</th><th>Iₚ</th><th>mₚ</th><th>aₚ</th></tr></thead>
+        <tbody id="tb"></tbody>
+        <tfoot id="tf"></tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ============ SOLVEUR ============ -->
+<details class="panel" id="solver">
+  <summary>Outil : retrouver i, m₁, a et C₀ à partir de deux produits d’amortissements <small>(annuités constantes)</small></summary>
+  <p class="sub">Avec mₚ = m₁(1+i)ᵖ⁻¹. Exemple : m₁×m₃ = 2 241 613,4 et m₅×m₆ = 5 064 949,2 pour 20 annuités.</p>
+  <div class="grid">
+    <label>Premier produit : rangs
+      <span class="pair"><input id="r1" type="number" placeholder="1"><input id="r2" type="number" placeholder="3"></span>
+    </label>
+    <label>Valeur P₁<input id="p1" type="number" step="any" placeholder="ex. 2 241 613,4"></label>
+    <label>Second produit : rangs
+      <span class="pair"><input id="r3" type="number" placeholder="5"><input id="r4" type="number" placeholder="6"></span>
+    </label>
+    <label>Valeur P₂<input id="p2" type="number" step="any" placeholder="ex. 5 064 949,2"></label>
+    <label>Nombre d’annuités<input id="sn" type="number" placeholder="ex. 20"></label>
+  </div>
+  <div class="actions">
+    <button id="solve" type="button">Résoudre</button>
+    <button id="push" type="button" class="alt">Reporter dans l’emprunt</button>
+  </div>
+  <div class="rel" id="sol"></div>
+</details>
+
+</main>
+<footer class="foot">Calculs indicatifs à but pédagogique. Vérifiez toujours les résultats avant décision.</footer>
+<script src="script.js"></script>
+</body>
+</html>
